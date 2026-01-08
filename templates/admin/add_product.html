@@ -1,0 +1,76 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Tambah Produk Baru{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-plus-circle"></i> Tambah Produk Baru
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <!-- Nama Produk -->
+                    <div class="mb-3">
+                        <label class="form-label">Nama Produk</label>
+                        <input type="text" name="nama" class="form-control" required>
+                    </div>
+                    
+                    <!-- Deskripsi -->
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea name="deskripsi" class="form-control" rows="3" required></textarea>
+                    </div>
+                    
+                    <!-- Harga & Stok -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Harga (Rp)</label>
+                            <input type="number" name="harga" class="form-control" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Stok</label>
+                            <input type="number" name="stok" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Kategori -->
+                    <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select name="kategori" class="form-select" required>
+                            <option value="">Pilih Kategori</option>
+                            <option value="tumbler">Tumbler</option>
+                            <option value="kaos">Kaos</option>
+                            <option value="boneka">Boneka</option>
+                            <option value="tas">Tas</option>
+                            <option value="gantungan">Gantungan</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Gambar -->
+                    <div class="mb-4">
+                        <label class="form-label">Gambar Produk</label>
+                        <input type="file" name="gambar" class="form-control" accept="image/*">
+                        <div class="form-text">
+                            Format: JPG, PNG (max 2MB)
+                        </div>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-save"></i> Simpan Produk
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

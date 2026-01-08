@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Upload Bukti Pembayaran</h2>
+    <p>Order ID: <strong>{{ order_id }}</strong></p>
+
+    <form action="{{ url_for('upload_payment', order_id=order_id) }}" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label for="proof" class="form-label">Pilih File Bukti Pembayaran (JPG/PNG)</label>
+            <input class="form-control" type="file" id="proof" name="proof" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Upload</button>
+        <a href="{{ url_for('checkout_success', order_id=order_id) }}" class="btn btn-secondary">Kembali</a>
+    </form>
+</div>
+{% endblock %}

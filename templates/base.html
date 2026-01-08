@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZootyPuff — Mini Shop</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styleUser.css') }}">
+</head>
+
+<body class="bg-light d-flex flex-column min-vh-100">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-expand-lg shadow-sm py-4 fixed-top">
+
+  <div class="container">
+
+    <!-- LOGO -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}"
+           alt="Logo"
+           style="height:40px;">
+      <span class="fw-bold">ZootyPuff</span>
+    </a>
+
+    <!-- TOGGLER -->
+    <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navmenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- MENU -->
+    <div class="collapse navbar-collapse" id="navmenu">
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
+
+        <!-- HOME -->
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('index') }}">
+            <i class="bi bi-house-door-fill"></i> Home</a>
+        </li>
+
+        <!-- SHOP -->
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('shop') }}">
+            <i class="bi bi-bag-fill"></i> Shop</a>
+        </li>
+
+        <!-- CART -->
+        <li class="nav-item position-relative">
+          <a class="nav-link" href="{{ url_for('cart') }}">
+            <i class="bi bi-cart-fill"></i> Keranjang
+            {% set count = session.get('cart', {}).values() | sum %}
+            <span class="cart-count badge bg-danger position-absolute top-0 start-100 translate-middle
+                  {{ 'd-none' if count == 0 else '' }}">
+              {{ count }}
+            </span>
+          </a>
+        </li>
+
+        {% if user.id %}
+          <!-- SUDAH LOGIN USER -->
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="{{ url_for('profile') }}">
+              <i class="bi bi-person-circle"></i> Profile
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link text-danger"
+               href="#"
+               data-bs-toggle="modal"
+               data-bs-target="#logoutModal">
+              Logout
+            </a>
+          </li>
+
+        {% else %}
+          <!-- BELUM LOGIN USER -->
+          <li class="nav-item">
+            <a class="nav-link fw-semibold" href="{{ url_for('login') }}">
+              <i class="bi bi-person"></i> Login User
+            </a>
+          </li>
+
+        {% endif %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= FLASH MESSAGE ================= -->
+<div class="flash-wrapper">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} flash-alert shadow-lg">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="py-3 flex-fill">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="container py-3 text-center">
+
+    <h6 class="fw-bold mb-1">ZootyPuff Store</h6>
+    <p class="small mb-3">Merchandise lucu & colorful</p>
+
+    <div class="d-flex justify-content-center gap-3 mb-3">
+      <a href="#" class="footer-icon" aria-label="Instagram">
+        <i class="bi bi-instagram"></i>
+      </a>
+      <a href="#" class="footer-icon" aria-label="WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+      </a>
+      <a href="#" class="footer-icon" aria-label="Email">
+        <i class="bi bi-envelope"></i>
+      </a>
+    </div>
+
+    <hr class="opacity-25">
+
+    <div class="small">
+      © 2025 ZootyPuff. All rights reserved.
+    </div>
+
+  </div>
+</footer>
+
+<!-- ================= LOGOUT CONFIRM MODAL ================= -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 shadow-lg">
+
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-box-arrow-right text-danger"></i>
+          Konfirmasi Logout
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <p class="fw-semibold mb-0">
+          Apakah Anda yakin ingin logout?
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button"
+                class="btn btn-secondary"
+                data-bs-dismiss="modal">
+          Batal
+        </button>
+
+        <a href="{{ url_for('logout') }}"
+           class="btn btn-danger">
+          Ya, Logout
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div id="toastContainer"
+     class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+<!-- ================= JS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+  setTimeout(() => {
+    document.querySelectorAll('.flash-alert').forEach(alert => {
+      alert.classList.remove('show');
+      alert.classList.add('fade');
+      setTimeout(() => alert.remove(), 500);
+    });
+  }, 3300);
+</script>
+
+</body>
+</html>

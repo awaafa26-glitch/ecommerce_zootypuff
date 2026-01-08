@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container py-5">
+  <div class="text-center">
+
+    <h2 class="fw-bold text-success mb-3">
+      Pesanan Berhasil Dikirim
+    </h2>
+
+    {% if order_id %}
+    <p class="text-muted mb-2">
+      Terima kasih telah melakukan pemesanan.<br>
+      Nomor Pesanan Anda: <strong>{{ order_id }}</strong>
+    </p>
+    {% else %}
+    <p class="text-muted mb-2">
+      Terima kasih telah melakukan pemesanan.
+    </p>
+    {% endif %}
+
+    {% if items %}
+    <h5 class="fw-bold mt-4 mb-3">Ringkasan Pesanan</h5>
+
+    <table class="table table-bordered shadow-sm">
+      <thead class="table-light">
+        <tr>
+          <th>Produk</th>
+          <th>Jumlah</th>
+          <th>Harga</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ it.nama }}</td>
+          <td>{{ it.jumlah }}</td>
+          <td>Rp {{ "{:,}".format(it.harga) }}</td>
+          <td>Rp {{ "{:,}".format(it.harga * it.jumlah) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if total_bayar %}
+    <h5 class="fw-bold mt-3">Total Bayar: Rp {{ "{:,}".format(total_bayar) }}</h5>
+    {% endif %}
+
+    {% if order_status == 'pending_verification' %}
+<div class="alert alert-warning text-center">
+    Bukti pembayaran diterima, menunggu konfirmasi admin.
+</div>
+{% elif order_status == 'paid' %}
+<div class="alert alert-success text-center">
+    Pembayaran diverifikasi, pesanan sedang diproses.
+</div>
+{% endif %}
+
+
+<p class="text-muted mb-4">
+   Silahkan upload bukti pembayaran anda
+   dan Konfirmasi pesanan Anda ke admin melalui WhatsApp.
+</p>
+
+<!-- Tombol Upload & WhatsApp sejajar -->
+{% if user and order_id and items %}
+<div class="d-flex justify-content-center gap-3 mt-3">
+    <a href="{{ url_for('upload_payment', order_id=order_id) }}" class="btn btn-success">
+        Bukti Pembayaran
+    </a>
+
+    {% set whatsapp_number = "6287825222945" %}
+    {% set message_lines = ["Halo admin, saya ingin konfirmasi dengan Nomor Pesanan: " ~ order_id] %}
+    {% for it in items %}
+      {% set _ = message_lines.append("- " ~ it.nama ~ " x" ~ it.jumlah ~ " (Rp " ~ "{:,}".format(it.harga * it.jumlah) ~ ")") %}
+    {% endfor %}
+    {% set _ = message_lines.append("Total Bayar: Rp " ~ "{:,}".format(total_bayar)) %}
+    {% set whatsapp_message = message_lines | join("%0A") %}
+
+    <a href="https://wa.me/{{ whatsapp_number }}?text={{ whatsapp_message }}" 
+       class="btn btn-success" target="_blank">
+       <i class="bi bi-whatsapp"></i> Konfirmasi admin
+    </a>
+</div>
+{% endif %}
+
+<br>
+<a href="{{ url_for('shop') }}" class="btn btn-primary px-4">
+  Belanja Lagi
+</a>
+
+
+  </div>
+</div>
+
+{% endblock %}

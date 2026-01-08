@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="shop-section">
+  <div class="container py-5">
+
+
+    <h1 class="shop-title-glitter">Produk ZootyPuff</h1>
+
+    <!-- FILTER BAR -->
+    <div class="text-center mb-4">
+        <div class="btn-group filter-group">
+            <button class="btn btn-outline-primary active" data-filter="all">Semua</button>
+            <button class="btn btn-outline-primary" data-filter="tumbler">Tumbler</button>
+            <button class="btn btn-outline-primary" data-filter="kaos">Kaos</button>
+            <button class="btn btn-outline-primary" data-filter="boneka">Boneka</button>
+            <button class="btn btn-outline-primary" data-filter="tas">Tas</button>
+            <button class="btn btn-outline-primary" data-filter="ganci">Ganci</button>
+        </div>
+    </div>
+
+    <!-- MASONRY GRID -->
+    <div class="masonry-grid">
+        {% for p in products %}
+        <div class="masonry-item">
+            <div class="card shadow-sm product-card cat-{{ p.kategori }} fade-in-card">
+                <img src="{{ url_for('static', filename='img/' + p.gambar) }}" class="card-img-top" alt="{{ p.nama }}">
+                <div class="card-body text-center">
+                    <span class="badge category-badge cat-{{ p.kategori }}-badge">
+                        <i class="{% if p.kategori=='tumbler' %}bi bi-droplet{% elif p.kategori=='kaos' %}bi bi-shirt{% elif p.kategori=='boneka' %}bi bi-heart{% elif p.kategori=='tas' %}bi bi-bag{% else %}bi bi-key{% endif %}"></i>
+                        {{ p.kategori|capitalize }}
+                    </span>
+                    <h5>{{ p.nama }}</h5>
+                    <p class="text-muted">Rp {{ "{:,}".format(p.harga) }}</p>
+                    <div class="d-flex justify-content-center gap-2">
+                      <a href="{{ url_for('product_detail', id=p.id) }}" class="btn btn-outline-primary btn-sm">Detail</a>
+                      <form action="{{ url_for('add_to_cart', id=p.id) }}" method="post" class="m-0">
+                        <button class="btn btn-primary btn-sm">Tambah</button>
+                      </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- FILTER & MASONRY SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const buttons = document.querySelectorAll(".filter-group button");
+    const items = document.querySelectorAll(".masonry-item");
+
+    buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            buttons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            const filter = btn.getAttribute("data-filter");
+
+            items.forEach(item => {
+                const card = item.querySelector(".product-card");
+
+                if(filter === "all" || card.classList.contains("cat-" + filter)) {
+                    item.classList.remove("hide");
+                    item.classList.add("show");
+                    item.style.display = "inline-block";
+                } else {
+                    item.classList.remove("show");
+                    item.classList.add("hide");
+                    setTimeout(() => { item.style.display = "none"; }, 250);
+                }
+            });
+        });
+    });
+
+    // Auto-fix semua card agar sama tinggi
+    function setEqualCardHeight() {
+        const cards = document.querySelectorAll(".product-card");
+        let maxHeight = 0;
+        cards.forEach(card => { card.style.height = "auto"; if(card.offsetHeight > maxHeight) maxHeight = card.offsetHeight; });
+        cards.forEach(card => { card.style.height = maxHeight + "px"; });
+    }
+    setEqualCardHeight();
+    window.addEventListener("resize", setEqualCardHeight);
+});
+</script>
+  </div>
+</section>
+
+{% endblock %}

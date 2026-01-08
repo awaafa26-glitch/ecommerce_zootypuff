@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="checkout-section">
+  <div class="container py-5">
+
+    <!-- JUDUL -->
+  <div class="card shadow-sm border-0 rounded-3 mb-4 mx-auto" style="max-width: 400px;">
+  <div class="card-body text-center py-0.5">
+   <h4 class="fw-bold mb-0 checkout-title">Checkout</h4>
+
+  </div>
+</div>
+
+    {% if not items %}
+      <p>
+        Keranjangmu kosong.
+        <a href="{{ url_for('shop') }}" class="text-primary fw-semibold">
+          Belanja dulu
+        </a>
+      </p>
+    {% else %}
+
+    <div class="row g-4">
+
+      <!-- DATA PEMESAN -->
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+
+            <h5 class="fw-bold mb-3">Data Pemesan</h5>
+
+            <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm" novalidate>
+
+              <div class="mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <div class="namaCheckout">{{ user.name }}</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Alamat Lengkap</label>
+                <textarea name="custAddress"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Masukkan alamat lengkap"
+                          required></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Nomor Telepon</label>
+                <input type="tel"
+                       name="custPhone"
+                       class="form-control"
+                       placeholder="0812xxxxxxxx"
+                       pattern="[0-9]{10,15}"
+                       required>
+                <small class="text-muted">Hanya angka (10–15 digit)</small>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Metode Pengiriman</label>
+                <select class="form-select" name="shippingSelect" required>
+                  <option value="">-- Pilih Pengiriman --</option>
+                  <option value="JNE">JNE Regular (Rp 12.000)</option>
+                  <option value="J&T">J&T Express (Rp 14.000)</option>
+                  <option value="SiCepat">SiCepat BEST (Rp 18.000)</option>
+                  <option value="COD">COD</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Metode Pembayaran</label>
+                <select class="form-select" name="paymentMethod" required>
+                  <option value="">-- Pilih Pembayaran --</option>
+                  <option value="COD">COD</option>
+                  <option value="Transfer Bank">Transfer Bank</option>
+                  <option value="QRIS">QRIS</option>
+                </select>
+              </div>
+
+              <button type="button"
+                      class="btn btn-primary w-100 py-2 fw-semibold"
+                      id="confirmBtn">
+                Konfirmasi & Bayar
+              </button>
+
+              <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm" novalidate>
+
+<!-- Tombol Kembali Kecil ke Keranjang -->
+<a href="{{ url_for('cart') }}" 
+   class="btn btn-sm btn-outline-secondary mt-3">
+   <i class="bi bi-arrow-left"></i> Kembali
+</a>
+
+
+
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- RINGKASAN -->
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+
+            <h5 class="fw-bold mb-3">Ringkasan Pesanan</h5>
+
+            <ul class="list-group mb-3" id="order-items">
+
+              {% for it in items %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ it.product.nama }}</strong><br>
+                  <small class="text-muted">x {{ it.qty }}</small>
+                </div>
+                <span>Rp {{ "{:,}".format(it.subtotal) }}</span>
+              </li>
+              {% endfor %}
+
+              <li class="list-group-item d-flex justify-content-between">
+                <span>Subtotal</span>
+                <span id="subtotal" data-value="{{ total }}">
+                  Rp {{ "{:,}".format(total) }}
+                </span>
+              </li>
+
+              <li class="list-group-item d-flex justify-content-between">
+                <span>Ongkos Kirim</span>
+                <span id="shipping-cost">Rp 0</span>
+              </li>
+
+              <li class="list-group-item d-flex justify-content-between fw-bold text-success">
+                <span>Total Bayar</span>
+                <span id="grand-total">
+                  Rp {{ "{:,}".format(total) }}
+                </span>
+              </li>
+
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- MODAL KONFIRMASI -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-success">
+
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Konfirmasi Pesanan</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <ul id="modal-items" class="list-group mb-3"></ul>
+        <p class="fw-bold fs-5 text-success" id="modal-total"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-success" id="modalConfirmBtn">Bayar</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+  const checkoutForm = document.getElementById('checkoutForm');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const modalItems = document.getElementById('modal-items');
+  const modalTotal = document.getElementById('modal-total');
+  const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+  const shippingSelect = document.querySelector('select[name="shippingSelect"]');
+  const subtotalEl = document.getElementById('subtotal');
+  const shippingEl = document.getElementById('shipping-cost');
+  const grandTotalEl = document.getElementById('grand-total');
+
+  const shippingCosts = {
+    'JNE': 12000,
+    'J&T': 14000,
+    'SiCepat': 18000,
+    'COD': 10000
+  };
+
+  shippingSelect.addEventListener('change', () => {
+    const ship = shippingSelect.value;
+    const subtotal = parseInt(subtotalEl.dataset.value);
+    const cost = shippingCosts[ship] || 0;
+
+    shippingEl.textContent = 'Rp ' + cost.toLocaleString();
+    grandTotalEl.textContent = 'Rp ' + (subtotal + cost).toLocaleString();
+  });
+
+  confirmBtn.addEventListener('click', () => {
+    if (!checkoutForm.checkValidity()) {
+      checkoutForm.reportValidity();
+      return;
+    }
+
+    modalItems.innerHTML = '';
+    document.querySelectorAll('#order-items li').forEach(li => {
+      if (li.querySelector('strong')) {
+        modalItems.innerHTML += `<li class="list-group-item">${li.innerText}</li>`;
+      }
+    });
+
+    modalTotal.textContent = 'Total Bayar: ' + grandTotalEl.textContent;
+
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+  });
+
+  modalConfirmBtn.addEventListener('click', () => {
+    checkoutForm.submit();
+  });
+</script>
+
+{% endblock %}

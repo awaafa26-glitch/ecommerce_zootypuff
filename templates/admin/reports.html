@@ -1,0 +1,113 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Laporan Penjualan{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="fw-bold">
+            <i class="bi bi-graph-up"></i> Laporan Penjualan
+        </h4>
+        <p class="text-muted">Analisis penjualan dan transaksi</p>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Filter Periode</h5>
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Tanggal Mulai</label>
+                <input type="date" name="start_date" class="form-control" 
+                       value="{{ start_date or '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Tanggal Akhir</label>
+                <input type="date" name="end_date" class="form-control" 
+                       value="{{ end_date or '' }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-filter"></i> Filter
+                </button>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <a href="{{ url_for('admin_reports') }}" class="btn btn-secondary w-100">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total Penjualan</h5>
+                <h2 class="text-success">Rp {{ "{:,.0f}".format(total_sales) }}</h2>
+                <p class="text-muted mb-0">
+                    {% if start_date and end_date %}
+                        Periode: {{ start_date }} s/d {{ end_date }}
+                    {% else %}
+                        Semua waktu
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Jumlah Transaksi</h5>
+                <h2>{{ orders|length }}</h2>
+                <p class="text-muted mb-0">Order yang telah selesai (delivered)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">
+            <i class="bi bi-receipt"></i> Detail Transaksi
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Tanggal</th>
+                            <th>Customer</th>
+                            <th>Total Produk</th>
+                            <th>Total Harga</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.created_at.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>Rp {{ "{:,.0f}".format(order.items_total) }}</td>
+                            <td class="fw-bold">Rp {{ "{:,.0f}".format(order.total_harga) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-receipt display-1 text-muted"></i>
+                <p class="mt-3">Tidak ada transaksi pada periode ini</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

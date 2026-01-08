@@ -1,0 +1,301 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Detail Pesanan #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="fw-bold">
+                    <i class="bi bi-receipt"></i> Detail Pesanan #{{ order.id }}
+                </h4>
+                <p class="text-muted">Tanggal: {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+            </div>
+            <a href="{{ url_for('admin_orders') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Customer Info -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-person"></i> Informasi Customer
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="120">Nama</th>
+                        <td>{{ order.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ order.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>No. WhatsApp</th>
+                        <td>{{ order.no_wa or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Alamat</th>
+                        <td>{{ order.alamat_pengiriman }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<!-- Order & Payment Info -->
+<div class="col-md-6 mb-4">
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="bi bi-credit-card"></i> Informasi Pembayaran
+            </h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-borderless">
+                <!-- Status Order -->
+                <tr>
+                    <th width="140">Status Order</th>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_update_order_status', id=order.id) }}" 
+                              class="d-inline">
+                            <select name="status" class="form-select form-select-sm d-inline w-auto" 
+                                    onchange="this.form.submit()">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>
+                                    ⏳ Pending
+                                </option>
+                                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>
+                                    🔄 Processing
+                                </option>
+                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>
+                                    🚚 Shipped
+                                </option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>
+                                    ✅ Delivered
+                                </option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>
+                                    ❌ Cancelled
+                                </option>
+                            </select>
+                        </form>
+                        <small class="text-muted d-block mt-1">
+                            Klik untuk mengubah status
+                        </small>
+                    </td>
+                </tr>
+                
+                {% if payment %}
+                <!-- Metode Pembayaran -->
+                <tr>
+                    <th>Metode Bayar</th>
+                    <td>
+                        <span class="badge bg-info">{{ payment.method|title }}</span>
+                    </td>
+                </tr>
+                
+                <!-- Status Pembayaran -->
+                <tr>
+                    <th>Status Bayar</th>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_update_payment_status', id=order.id) }}" 
+                              class="d-inline">
+                            <select name="payment_status" class="form-select form-select-sm d-inline w-auto" 
+                                    onchange="this.form.submit()">
+                                <option value="pending" {% if payment.status == 'pending' %}selected{% endif %}>
+                                    ⏳ Pending
+                                </option>
+                                <option value="verified" {% if payment.status == 'verified' %}selected{% endif %}>
+                                    ✅ Verified
+                                </option>
+                                <option value="rejected" {% if payment.status == 'rejected' %}selected{% endif %}>
+                                    ❌ Rejected
+                                </option>
+                            </select>
+                        </form>
+                        <small class="text-muted d-block mt-1">
+                            Klik untuk mengubah status pembayaran
+                        </small>
+                    </td>
+                </tr>
+                
+                <!-- Bukti Pembayaran -->
+                {% if payment.proof %}
+                <tr>
+                    <th>Bukti Bayar</th>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{{ url_for('static', filename='uploads/' + payment.proof) }}" 
+                               target="_blank" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-image"></i> Lihat Bukti
+                            </a>
+                            <span class="small text-muted">
+                                {{ payment.proof }}
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+                
+                <!-- Info Tambahan -->
+                <tr>
+                    <th>Tanggal Update</th>
+                    <td>
+                        {% if payment.updated_at %}
+                            {{ payment.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2" class="text-center text-muted">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Belum ada data pembayaran
+                    </td>
+                </tr>
+                {% endif %}
+                
+                <!-- Total Harga -->
+                <tr class="border-top">
+                    <th class="pt-3">Total Harga</th>
+                    <td class="pt-3 fw-bold h5 text-success">
+                        Rp {{ "{:,.0f}".format(order.total_harga) }}
+                    </td>
+                </tr>
+            </table>
+            
+<!-- Quick Actions -->
+<div class="mt-3">
+    <h6 class="mb-2">Quick Actions:</h6>
+    <div class="d-flex flex-wrap gap-2">
+        <!-- Order Status Actions -->
+        {% if order.status == 'pending' %}
+        <form method="POST" action="{{ url_for('admin_update_order_status', id=order.id) }}">
+            <input type="hidden" name="status" value="processing">
+            <button type="submit" class="btn btn-sm btn-info">
+                <i class="bi bi-play-circle"></i> Mulai Proses
+            </button>
+        </form>
+        {% endif %}
+        
+        {% if order.status == 'processing' %}
+        <form method="POST" action="{{ url_for('admin_update_order_status', id=order.id) }}">
+            <input type="hidden" name="status" value="shipped">
+            <button type="submit" class="btn btn-sm btn-primary">
+                <i class="bi bi-truck"></i> Kirim Barang
+            </button>
+        </form>
+        {% endif %}
+        
+        {% if order.status == 'shipped' %}
+        <form method="POST" action="{{ url_for('admin_update_order_status', id=order.id) }}">
+            <input type="hidden" name="status" value="delivered">
+            <button type="submit" class="btn btn-sm btn-success">
+                <i class="bi bi-check-circle"></i> Tandai Selesai
+            </button>
+        </form>
+        {% endif %}
+        
+        <!-- Cancel Order -->
+        {% if order.status not in ['cancelled', 'delivered'] %}
+        <form method="POST" action="{{ url_for('admin_update_order_status', id=order.id) }}"
+              onsubmit="return confirm('Yakin ingin membatalkan pesanan ini?')">
+            <input type="hidden" name="status" value="cancelled">
+            <button type="submit" class="btn btn-sm btn-danger">
+                <i class="bi bi-x-circle"></i> Batalkan Pesanan
+            </button>
+        </form>
+        {% endif %}
+        
+        <!-- Payment Actions -->
+        {% if payment and payment.status == 'pending' %}
+        <form method="POST" action="{{ url_for('admin_update_payment_status', id=order.id) }}">
+            <input type="hidden" name="payment_status" value="verified">
+            <button type="submit" class="btn btn-sm btn-success">
+                <i class="bi bi-check-lg"></i> Verifikasi Pembayaran
+            </button>
+        </form>
+        
+        <form method="POST" action="{{ url_for('admin_update_payment_status', id=order.id) }}"
+              onsubmit="return confirm('Yakin ingin menolak pembayaran ini?')">
+            <input type="hidden" name="payment_status" value="rejected">
+            <button type="submit" class="btn btn-sm btn-danger">
+                <i class="bi bi-x-lg"></i> Tolak Pembayaran
+            </button>
+        </form>
+        {% endif %}
+        
+        {% if payment and payment.status == 'verified' and order.status != 'cancelled' %}
+        <form method="POST" action="{{ url_for('admin_update_payment_status', id=order.id) }}"
+              onsubmit="return confirm('Yakin ingin mengubah status pembayaran menjadi pending?')">
+            <input type="hidden" name="payment_status" value="pending">
+            <button type="submit" class="btn btn-sm btn-warning">
+                <i class="bi bi-clock"></i> Set Pending
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+<!-- Order Items -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cart"></i> Items Pesanan
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Produk</th>
+                                    <th>Gambar</th>
+                                    <th>Harga</th>
+                                    <th>Qty</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>{{ item.nama }}</td>
+                                    <td>
+                                        <img src="{{ url_for('static', filename='img/' + item.gambar) }}" 
+                                             alt="{{ item.nama }}" 
+                                             style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                    </td>
+                                    <td>Rp {{ "{:,.0f}".format(item.harga) }}</td>
+                                    <td>{{ item.jumlah }}</td>
+                                    <td class="fw-bold">Rp {{ "{:,.0f}".format(item.harga * item.jumlah) }}</td>
+                                </tr>
+                                {% endfor %}
+                                <tr class="table-active">
+                                    <td colspan="4" class="text-end fw-bold">TOTAL</td>
+                                    <td class="fw-bold h5">Rp {{ "{:,.0f}".format(order.total_harga) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-cart display-1 text-muted"></i>
+                        <p class="mt-3">Tidak ada item dalam pesanan ini</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

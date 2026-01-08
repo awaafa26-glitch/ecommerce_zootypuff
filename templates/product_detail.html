@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <div class="col-md-6">
+      <img src="{{ url_for('static', filename='img/' + product.gambar) }}" class="img-fluid rounded shadow"
+        alt="{{ product.nama }}">
+    </div>
+    <div class="col-md-6">
+      <h2>{{ product.nama }}</h2>
+      <h4 class="text-muted">Rp {{ "{:,}".format(product.harga) }}</h4>
+      <p>Kategori: <span class="badge category-badge cat-{{ product.kategori }}-badge">{{ product.kategori|capitalize
+          }}</span></p>
+
+      <form action="{{ url_for('add_to_cart', id=product.id) }}" method="post" class="d-flex gap-2">
+        <input type="number" name="qty" value="1" min="1" class="form-control w-25">
+        <button class="btn btn-primary">Tambah ke Keranjang</button>
+      </form>
+      <hr>
+
+      <h5 class="mt-4">Detail Produk</h5>
+
+      <ul class="list-unstyled">
+        <li><strong>Deskripsi:</strong></li>
+        <p class="text-muted">
+          {{ product.deskripsi }}
+        </p>
+
+        <li><strong>Berat:</strong> {{ product.berat }} gram</li>
+        <li><strong>Stok:</strong>
+          {% if product.stok > 0 %}
+          <span class="text-success">{{ product.stok }} tersedia</span>
+          {% else %}
+          <span class="text-danger">Habis</span>
+          {% endif %}
+        </li>
+
+        {% if product.brand %}
+        <li><strong>Merek:</strong> {{ product.brand }}</li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

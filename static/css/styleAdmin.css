@@ -1,0 +1,342 @@
+/* =====================================================
+   ZOOTYPUFF ADMIN – MERGED CSS (REFACTOR FINAL)
+   Palette:
+   #e88d0d, #f4d471, #965114, #549c9c, #c7a092, #4b3b33
+===================================================== */
+
+/* ========================
+   CSS VARIABLES (TOKENS)
+======================== */
+:root {
+  --zp-primary: #e88d0d;
+  --zp-accent: #f4d471;
+  --zp-secondary: #965114;
+  --zp-info: #549c9c;
+  --zp-soft: #c7a092;
+  --zp-dark: #4b3b33;
+  --zp-bg: #fffaf4;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+
+  --shadow-sm: 0 6px 18px rgba(75, 59, 51, .08);
+  --shadow-md: 0 10px 28px rgba(75, 59, 51, .12);
+}
+
+/* ========================
+   BASE
+======================== */
+body {
+  font-family: "Poppins", "Segoe UI", sans-serif;
+  background: var(--zp-bg);
+  color: var(--zp-dark);
+}
+
+a {
+  text-decoration: none;
+}
+
+/* ========================
+   SIDEBAR
+======================== */
+.sidebar {
+  min-height: 100vh;
+  background: 
+    linear-gradient(rgba(75, 59, 51, 0.85), rgba(150, 81, 20, 0.9)),
+    url('/static/img/bgadmin.jpeg') center/cover no-repeat;
+  color: rgb(225, 205, 116);
+  position: relative;
+}
+
+.sidebar h4 {
+  font-weight: 800;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px 18px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-md);
+  color: white;
+  transition: .2s;
+}
+
+.sidebar a:hover {
+  background: rgba(255, 255, 255, .18);
+  color: white;
+}
+
+.sidebar a.active {
+  background: var(--zp-accent);
+  color: var(--zp-secondary);
+  font-weight: 600;
+}
+
+/* ========================
+   CONTENT & NAVBAR
+======================== */
+.content {
+  background: var(--zp-bg);
+  min-height: 100vh;
+}
+
+.navbar {
+  background: white;
+  border-bottom: 1px solid #f0e2cf;
+}
+
+/* ========================
+   CARDS
+======================== */
+.card {
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-card {
+  transition: transform .25s;
+}
+
+.stat-card:hover {
+  transform: translateY(-6px);
+}
+
+.card-header {
+  background: white;
+  border-bottom: 1px solid #f3e6d2;
+}
+
+/* ========================
+   BUTTONS
+======================== */
+.btn-primary {
+  background: var(--zp-primary);
+  border-color: var(--zp-primary);
+}
+
+.btn-primary:hover {
+  filter: brightness(.95);
+}
+
+.btn-outline-primary {
+  color: var(--zp-primary);
+  border-color: var(--zp-primary);
+}
+
+.btn-outline-primary:hover {
+  background: var(--zp-primary);
+  color: white;
+}
+
+.btn-outline-success {
+  color: var(--zp-info);
+  border-color: var(--zp-info);
+}
+
+.btn-outline-warning {
+  color: var(--zp-secondary);
+  border-color: var(--zp-secondary);
+}
+
+.btn-outline-info {
+  color: var(--zp-info);
+  border-color: var(--zp-info);
+}
+
+.btn-outline-secondary {
+  color: var(--zp-dark);
+  border-color: var(--zp-dark);
+}
+
+/* ========================
+   BADGES
+======================== */
+.badge.bg-warning {
+  background: var(--zp-accent) !important;
+  color: var(--zp-dark);
+}
+
+.badge.bg-info {
+  background: var(--zp-info) !important;
+}
+
+.badge.bg-success {
+  background: #3fa36b !important;
+}
+
+.badge.bg-primary {
+  background: var(--zp-primary) !important;
+}
+
+/* ========================
+   TABLE (DESKTOP)
+======================== */
+.table {
+  background: white;
+}
+
+.table thead th {
+  font-weight: 600;
+  color: var(--zp-secondary);
+}
+
+.table-hover tbody tr:hover {
+  background: #fff2d6;
+}
+
+/* ========================
+   RESPONSIVE TABLE (HP)
+======================== */
+@media (max-width: 768px) {
+
+  table thead {
+    display: none;
+  }
+
+  table,
+  table tbody,
+  table tr,
+  table td {
+    display: block;
+    width: 100%;
+  }
+
+  table tr {
+    background: white;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  table td {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border: 0;
+  }
+
+  table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--zp-secondary);
+  }
+}
+
+/* =====================================================
+   MEDIUM DEVICES (TABLETS)
+===================================================== */
+@media (max-width: 992px) and (min-width: 768px) {
+
+  /* ===== LAYOUT ===== */
+  .container-fluid>.row {
+    flex-wrap: nowrap;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+  }
+
+  .sidebar h4 {
+    font-size: 1.05rem;
+  }
+
+  .sidebar a {
+    font-size: .92rem;
+    padding: 10px 14px;
+  }
+
+  /* ===== CONTENT ===== */
+  .content {
+    width: calc(100% - 220px);
+    padding: 0;
+  }
+
+  /* ===== STAT CARDS ===== */
+  .row.g-4 {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .row.g-4>.col-md-3 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+
+  .stat-card h1 {
+    font-size: 2rem;
+  }
+
+  .stat-card h3 {
+    font-size: 1.15rem;
+  }
+
+  /* ===== TABLE ===== */
+  table {
+    font-size: .92rem;
+  }
+
+  .table th,
+  .table td {
+    padding: .6rem;
+  }
+
+  /* ===== QUICK ACTIONS ===== */
+  .row.g-3 {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .row.g-3>.col-md-3 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+
+  .btn {
+    font-size: .88rem;
+  }
+}
+
+/* ========================
+   ALERT
+======================== */
+.alert {
+  border-radius: var(--radius-md);
+}
+
+/* ========================
+   UTILITIES
+======================== */
+.text-zp-primary {
+  color: var(--zp-primary);
+}
+
+.text-zp-dark {
+  color: var(--zp-dark);
+}
+
+.bg-zp-soft {
+  background: var(--zp-soft);
+}
+
+.logout {
+  color: #d4b8b8
+}
+
+/* Tambahkan di file CSS Anda */
+.admin-logo {
+    max-height: 60px;
+    max-width: 180px;
+    width: auto;
+    height: auto;
+    transition: transform 0.3s ease;
+}
+
+.admin-logo:hover {
+    transform: scale(1.05);
+}
+

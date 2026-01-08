@@ -1,0 +1,134 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Manajemen Produk{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold">
+            <i class="bi bi-box-seam"></i> Produk
+        </h4>
+        <p class="text-muted">Kelola produk yang dijual di toko</p>
+    </div>
+    <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Tambah Produk
+    </a>
+</div>
+
+<!-- Filter & Search -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" 
+                       name="search" 
+                       class="form-control" 
+                       placeholder="Cari produk..."
+                       value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="col-md-4">
+                <select name="kategori" class="form-select">
+                    <option value="">Semua Kategori</option>
+                    <option value="tumbler" {% if request.args.get('kategori') == 'tumbler' %}selected{% endif %}>Tumbler</option>
+                    <option value="kaos" {% if request.args.get('kategori') == 'kaos' %}selected{% endif %}>Kaos</option>
+                    <option value="boneka" {% if request.args.get('kategori') == 'boneka' %}selected{% endif %}>Boneka</option>
+                    <option value="tas" {% if request.args.get('kategori') == 'tas' %}selected{% endif %}>Tas</option>
+                    <option value="gantungan" {% if request.args.get('kategori') == 'gantungan' %}selected{% endif %}>Gantungan</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('admin_products') }}" class="btn btn-secondary w-100">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+    <div class="card-body">
+        {% if products %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Gambar</th>
+                            <th>Nama Produk</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>{{ product.id }}</td>
+                            <td>
+                                <img src="{{ url_for('static', filename='img/' + product.gambar) }}" 
+                                     alt="{{ product.nama }}" 
+                                     style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                            </td>
+                            <td>
+                                <strong>{{ product.nama }}</strong>
+                                <p class="small text-muted mb-0">{{ product.deskripsi[:50] }}...</p>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ product.kategori|capitalize }}</span>
+                            </td>
+                            <td>Rp {{ "{:,.0f}".format(product.harga) }}</td>
+                            <td>
+                                {% if product.stok > 10 %}
+                                    <span class="badge bg-success">{{ product.stok }}</span>
+                                {% elif product.stok > 0 %}
+                                    <span class="badge bg-warning">{{ product.stok }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Habis</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('product_detail', id=product.id) }}" 
+                                       target="_blank"
+                                       class="btn btn-outline-info" 
+                                       title="Lihat di toko">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('admin_edit_product', id=product.id) }}" 
+                                       class="btn btn-outline-primary" 
+                                       title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="POST" 
+                                          action="{{ url_for('admin_delete_product', id=product.id) }}" 
+                                          onsubmit="return confirm('Yakin hapus produk ini?')"
+                                          class="d-inline">
+                                        <button type="submit" 
+                                                class="btn btn-outline-danger" 
+                                                title="Hapus">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-box display-1 text-muted"></i>
+                <p class="mt-3">Belum ada produk</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

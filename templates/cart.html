@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="cart-section">
+  <div class="container py-5">
+
+    <h2 class="cart-title-glow mb-4">Keranjang Belanja</h2>
+
+    {% if items %}
+    <form action="{{ url_for('update_cart') }}" method="post">
+
+      <table class="table align-middle shadow-sm">
+        <thead class="table-light">
+          <tr>
+            <th>Produk</th>
+            <th width="120">Harga</th>
+            <th width="120">Jumlah</th>
+            <th width="150">Subtotal</th>
+            <th width="80"></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for it in items %}
+          <tr>
+            <td class="d-flex align-items-center gap-3">
+              <img src="{{ url_for('static', filename='img/' + it.product.gambar) }}"
+                   width="70" class="rounded shadow-sm" />
+              <div>
+                <strong>{{ it.product.nama }}</strong><br>
+                <small class="text-muted">{{ it.product.kategori|capitalize }}</small>
+              </div>
+            </td>
+
+            <td>Rp {{ "{:,}".format(it.product.harga) }}</td>
+
+            <td>
+              <input type="number" name="qty-{{ it.product.id }}"
+                     value="{{ it.qty }}" min="0"
+                     class="form-control text-center">
+            </td>
+
+            <td>
+              <strong>Rp {{ "{:,}".format(it.subtotal) }}</strong>
+            </td>
+
+            <td>
+              <!-- Tombol hapus pakai modal dinamis -->
+              <button type="button" 
+                      class="btn btn-sm btn-outline-danger" 
+                      data-bs-toggle="modal" 
+                      data-bs-target="#hapusModal" 
+                      data-product-id="{{ it.product.id }}"
+                      data-product-name="{{ it.product.nama }}">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Total & aksi -->
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <a href="{{ url_for('shop') }}" class="btn btn-cart-bold">
+          <i class="bi bi-arrow-left"></i> Lanjut Belanja
+        </a>
+
+        <div class="text-end">
+          <h4 class="mb-3 total-text">Total: Rp {{ "{:,}".format(total) }}</h4>
+
+          <button type="submit" class="btn btn-secondary me-2">
+            <i class="bi bi-arrow-repeat"></i> Update Keranjang
+          </button>
+
+          {% if user.id %}
+          <a href="{{ url_for('checkout') }}" class="btn btn-primary">
+            <i class="bi bi-bag-check"></i> Checkout
+          </a>
+          {% else %}
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
+            <i class="bi bi-bag-check"></i> Checkout
+          </button>
+          {% endif %}
+        </div>
+      </div>
+
+    </form>
+
+    {% else %}
+    <p class="lead mt-4 empty-cart-text">
+      Keranjangmu kosong.  
+      <a href="{{ url_for('shop') }}" class="text-primary fw-semibold">Belanja sekarang</a>
+    </p>
+    {% endif %}
+
+
+    <!-- Modal Hapus Dinamis -->
+    <div class="modal fade" id="hapusModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Konfirmasi Hapus</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p id="hapusModalBody">Apakah kamu yakin ingin menghapus produk ini dari keranjang?</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <form id="hapusForm" method="post" action="{{ url_for('update_cart') }}" style="display:inline;">
+              <input type="hidden" name="delete_item" id="hapusProductId">
+              <button type="submit" class="btn btn-danger">Hapus</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Login -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Login untuk Checkout</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p>Anda perlu login untuk melanjutkan checkout. Pilih salah satu opsi:</p>
+            
+            <div class="d-grid gap-2">
+              <a href="{{ url_for('login') }}" class="btn btn-primary">
+                <i class="bi bi-box-arrow-in-right"></i> Login ke Akun Saya
+              </a>
+              <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                <i class="bi bi-person-plus"></i> Buat Akun Baru
+              </a>
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                Lanjut Belanja Tanpa Checkout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<!-- JS Modal Hapus Dinamis -->
+<script>
+var hapusModal = document.getElementById('hapusModal')
+hapusModal.addEventListener('show.bs.modal', function (event) {
+  var button = event.relatedTarget
+  var productId = button.getAttribute('data-product-id')
+  var productName = button.getAttribute('data-product-name')
+
+  // set value untuk form
+  document.getElementById('hapusProductId').value = productId
+
+  // set teks di modal
+  document.getElementById('hapusModalBody').textContent =
+    `Hapus "${productName}" dari keranjang?`
+})
+</script>
+
+{% endblock %}

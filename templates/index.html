@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- HERO -->
+<!-- HERO FULLSCREEN -->
+<section class="hero-full d-flex align-items-center">
+  <div class="container text-center text-white">
+
+    <h1 class="hero-title-big fade-in">
+      ZOOTYPUFF STORE
+    </h1>
+
+    <p class="hero-subtitle-big fade-in-delay">
+      Bawa Pulang Keceriaan Zootopia!
+      Merchandise Zootopia Paling Lucu & Colorful
+    </p>
+
+    <a href="{{ url_for('shop') }}"
+       class="btn btn-primary btn-lg px-5 mt-4 hero-btn fade-in-delay2">
+      Shop Now
+    </a>
+
+  </div>
+</section>
+
+
+<!--  REKOMENDASI PRODUK -->
+<section class="recommendation-section"
+         style="background: linear-gradient(135deg, #f4d471, #e88d0d);">
+
+  <div class="container">
+
+<h2 class="text-center fw-bold mb-4 section-highlight">
+  Rekomendasi Terbaik Untukmu
+</h2>
+
+
+    <div class="row justify-content-center g-4">
+
+      {% for p in products[:3] %}
+      <div class="col-md-4">
+        <div class="highlight-card shadow-lg fade-in-card">
+          
+          <img src="{{ url_for('static', filename='img/' + p.gambar) }}" 
+               class="highlight-img" alt="{{ p.nama }}">
+
+          <div class="p-3 text-center">
+            <span class="badge category-badge cat-{{ p.kategori }}-badge mb-2">
+              <i class="
+                {% if p.kategori=='tumbler' %}bi bi-droplet
+                {% elif p.kategori=='kaos' %}bi bi-shirt
+                {% elif p.kategori=='boneka' %}bi bi-heart
+                {% elif p.kategori=='tas' %}bi bi-bag
+                {% elif p.kategori=='gantungan' %}bi bi-key
+                {% endif %}
+              "></i>
+              {{ p.kategori|capitalize }}
+            </span>
+
+            <h4 class="fw-bold" style="color:#4b3b33;">{{ p.nama }}</h4>
+            <p class="text-muted mb-2">Rp {{ "{:,}".format(p.harga) }}</p>
+
+            <div class="d-flex justify-content-center gap-2 mt-3">
+              <a href="{{ url_for('product_detail', id=p.id) }}" 
+                 class="btn btn-outline-primary px-4">
+                Detail
+              </a>
+
+              <form action="{{ url_for('add_to_cart', id=p.id) }}"
+                    method="post" class="m-0">
+                <button class="btn btn-primary px-4">Tambah</button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

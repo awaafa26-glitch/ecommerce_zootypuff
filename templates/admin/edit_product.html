@@ -1,0 +1,83 @@
+{% extends 'admin/base.html' %}
+
+{% block page_title %}Edit Produk{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil"></i> Edit Produk: {{ product.nama }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <!-- Nama Produk -->
+                    <div class="mb-3">
+                        <label class="form-label">Nama Produk</label>
+                        <input type="text" name="nama" class="form-control" value="{{ product.nama }}" required>
+                    </div>
+                    
+                    <!-- Deskripsi -->
+                    <div class="mb-3">
+                        <label class="form-label">Deskripsi</label>
+                        <textarea name="deskripsi" class="form-control" rows="3" required>{{ product.deskripsi }}</textarea>
+                    </div>
+                    
+                    <!-- Harga & Stok -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Harga (Rp)</label>
+                            <input type="number" name="harga" class="form-control" value="{{ product.harga }}" min="0" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Stok</label>
+                            <input type="number" name="stok" class="form-control" value="{{ product.stok }}" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Kategori -->
+                    <div class="mb-3">
+                        <label class="form-label">Kategori</label>
+                        <select name="kategori" class="form-select" required>
+                            <option value="tumbler" {% if product.kategori == 'tumbler' %}selected{% endif %}>Tumbler</option>
+                            <option value="kaos" {% if product.kategori == 'kaos' %}selected{% endif %}>Kaos</option>
+                            <option value="boneka" {% if product.kategori == 'boneka' %}selected{% endif %}>Boneka</option>
+                            <option value="tas" {% if product.kategori == 'tas' %}selected{% endif %}>Tas</option>
+                            <option value="gantungan" {% if product.kategori == 'gantungan' %}selected{% endif %}>Gantungan</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Gambar -->
+                    <div class="mb-4">
+                        <label class="form-label">Gambar Produk</label>
+                        {% if product.gambar %}
+                        <div class="mb-2">
+                            <img src="{{ url_for('static', filename='img/' + product.gambar) }}" 
+                                 alt="{{ product.nama }}" 
+                                 style="width: 100px; height: 100px; object-fit: cover; border-radius: 5px;">
+                            <p class="small text-muted mt-1">Gambar saat ini</p>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="gambar" class="form-control" accept="image/*">
+                        <div class="form-text">
+                            Kosongkan jika tidak ingin mengubah gambar
+                        </div>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Kembali
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Update Produk
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
